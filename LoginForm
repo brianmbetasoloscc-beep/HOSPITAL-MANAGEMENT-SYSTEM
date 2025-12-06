@@ -1,0 +1,450 @@
+package DB;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+import DB.RegisterForm;
+import DB.MainMenu;
+import java.awt.geom.*;
+public class LoginForm extends JFrame {
+
+// Components
+private JTextField usernameField;
+private JPasswordField passwordField;
+private JButton loginBtn;
+private JButton registerBtn;
+private JButton forgotBtn;
+private JButton togglePasswordBtn;
+private JLabel logoLabel;
+private boolean passwordVisible = false;
+
+public LoginForm() {
+initComponents();
+}
+
+private void initComponents() {
+// Frame settings
+setTitle("Benedict General Hospital - Login");
+setSize(1187, 738);
+setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+setLocationRelativeTo(null);
+setResizable(false);
+
+// Main panel with gradient background
+JPanel mainPanel = new JPanel() {
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2d = (Graphics2D) g;
+
+        // Draw background image
+        Image bg = new ImageIcon("C:\\Users\\REALME\\Documents\\NetBeansProjects\\HospitalManagementSystem\\src\\DB\\image\\2.jpg").getImage();
+        g2d.drawImage(bg, 0, 0, getWidth(), getHeight(), this);
+    }
+};
+mainPanel.setLayout(null);
+
+// Logo/Shield icon (simplified representation)
+ImageIcon rawIcon = new ImageIcon("C:\\Users\\REALME\\Documents\\NetBeansProjects\\HospitalManagementSystem\\src\\DB\\image\\logo.png");
+Image scaled = rawIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+ImageIcon logoIcon = new ImageIcon(scaled);
+
+JLabel logoLabel = new JLabel(logoIcon);
+logoLabel.setBounds(20, 20, 80, 80);
+mainPanel.add(logoLabel);
+
+// Hospital name
+JLabel hospitalLabel = new JLabel("BENEDICT GENERAL HOSPITAL");
+hospitalLabel.setFont(new Font("Arial", Font.BOLD, 36));
+hospitalLabel.setForeground(new Color(0, 77, 91));
+hospitalLabel.setBounds(140, 40, 700, 45);
+mainPanel.add(hospitalLabel);
+
+// Subtitle
+JLabel subtitleLabel = new JLabel("LOG IN TO CONTINUE");
+subtitleLabel.setFont(new Font("Arial", Font.PLAIN, 24));
+subtitleLabel.setForeground(new Color(0, 0, 0));
+subtitleLabel.setBounds(340, 90, 400, 30);
+mainPanel.add(subtitleLabel);
+
+// Username label
+JLabel userLabel = new JLabel("USERNAME:");
+userLabel.setFont(new Font("Arial", Font.BOLD, 18));
+userLabel.setForeground(new Color(0, 0, 0));
+userLabel.setBounds(70, 180, 150, 30);
+mainPanel.add(userLabel);
+
+// Username field
+usernameField = new JTextField();
+usernameField.setFont(new Font("Arial", Font.PLAIN, 16));
+usernameField.setBounds(70, 215, 700, 50);
+usernameField.setBackground(new Color(178, 235, 242));
+usernameField.setBorder(BorderFactory.createCompoundBorder(
+BorderFactory.createLineBorder(new Color(0, 151, 167), 2),
+BorderFactory.createEmptyBorder(5, 15, 5, 15)
+));
+mainPanel.add(usernameField);
+
+// Password label
+JLabel passLabel = new JLabel("PASSWORD:");
+passLabel.setFont(new Font("Arial", Font.BOLD, 18));
+passLabel.setForeground(new Color(0, 0, 0));
+passLabel.setBounds(70, 285, 150, 30);
+mainPanel.add(passLabel);
+
+// Password field container
+JPanel passwordPanel = new JPanel();
+passwordPanel.setLayout(null);
+passwordPanel.setBounds(70, 320, 700, 50);
+passwordPanel.setBackground(new Color(178, 235, 242));
+passwordPanel.setBorder(BorderFactory.createCompoundBorder(
+BorderFactory.createLineBorder(new Color(0, 151, 167), 2),
+BorderFactory.createEmptyBorder(5, 15, 5, 15)
+));
+
+passwordField = new JPasswordField();
+passwordField.setFont(new Font("Arial", Font.PLAIN, 16));
+passwordField.setBounds(0, 0, 640, 50);
+passwordField.setBackground(new Color(178, 235, 242));
+passwordField.setBorder(BorderFactory.createCompoundBorder(
+BorderFactory.createLineBorder(new Color(0, 151, 167), 2),
+BorderFactory.createEmptyBorder(5, 15, 5, 15)
+));
+passwordPanel.add(passwordField);
+
+togglePasswordBtn = new JButton("👁");
+togglePasswordBtn.setFont(new Font("Arial", Font.PLAIN, 20));
+togglePasswordBtn.setBounds(655, 5, 40, 40);
+togglePasswordBtn.setFocusPainted(false);
+togglePasswordBtn.setBorderPainted(false);
+togglePasswordBtn.setContentAreaFilled(false);
+togglePasswordBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+togglePasswordBtn.addActionListener(e -> togglePasswordVisibility());
+passwordPanel.add(togglePasswordBtn);
+
+mainPanel.add(passwordPanel);
+
+// Login button
+loginBtn = new JButton("LOGIN");
+loginBtn.setFont(new Font("Arial", Font.BOLD, 20));
+loginBtn.setBounds(70, 395, 700, 55);
+loginBtn.setBackground(new Color(178, 235, 242));
+loginBtn.setForeground(new Color(0, 0, 0));
+loginBtn.setFocusPainted(false);
+loginBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+loginBtn.setBorder(BorderFactory.createLineBorder(new Color(0, 151, 167), 2));
+loginBtn.addActionListener(e -> handleLogin());
+
+// Hover effect for login button
+loginBtn.addMouseListener(new MouseAdapter() {
+public void mouseEntered(MouseEvent e) {
+loginBtn.setBackground(new Color(128, 222, 234));
+}
+public void mouseExited(MouseEvent e) {
+loginBtn.setBackground(new Color(178, 235, 242));
+}
+});
+
+mainPanel.add(loginBtn);
+
+// Forgot password button
+forgotBtn = new JButton("FORGOT PASSWORD");
+forgotBtn.setFont(new Font("Arial", Font.BOLD, 14));
+forgotBtn.setBounds(70, 465, 330, 45);
+forgotBtn.setBackground(new Color(178, 235, 242));
+forgotBtn.setForeground(new Color(0, 0, 0));
+forgotBtn.setFocusPainted(false);
+forgotBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+forgotBtn.setBorder(BorderFactory.createLineBorder(new Color(0, 151, 167), 2));
+forgotBtn.addActionListener(e -> handleForgotPassword());
+mainPanel.add(forgotBtn);
+
+// Register/Create account button
+registerBtn = new JButton("CREATE NEW ACCOUNT");
+registerBtn.setFont(new Font("Arial", Font.BOLD, 14));
+registerBtn.setBounds(440, 465, 330, 45);
+registerBtn.setBackground(new Color(178, 235, 242));
+registerBtn.setForeground(new Color(0, 0, 0));
+registerBtn.setFocusPainted(false);
+registerBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+registerBtn.setBorder(BorderFactory.createLineBorder(new Color(0, 151, 167), 2));
+registerBtn.addActionListener(e -> handleRegister());
+mainPanel.add(registerBtn);
+
+// Info text at bottom
+JLabel infoLabel = new JLabel("<html>No account? Click create new account to create one or if you forget password? click forget password</html>");
+infoLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+infoLabel.setForeground(new Color(0, 77, 91));
+infoLabel.setBounds(70, 520, 500, 40);
+mainPanel.add(infoLabel);
+
+// Add main panel to frame
+add(mainPanel);
+
+// Enter key listener for password field
+passwordField.addKeyListener(new KeyAdapter() {
+public void keyPressed(KeyEvent e) {
+if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+handleLogin();
+}
+}
+});
+}
+
+private void togglePasswordVisibility() {
+if (passwordVisible) {
+passwordField.setEchoChar('•');
+togglePasswordBtn.setText("👁");
+passwordVisible = false;
+} else {
+passwordField.setEchoChar((char) 0);
+togglePasswordBtn.setText("👁‍🗨");
+passwordVisible = true;
+}
+}
+
+private void handleLogin() {
+String username = usernameField.getText().trim();
+String password = new String(passwordField.getPassword());
+
+// Validation
+if (username.isEmpty() || password.isEmpty()) {
+JOptionPane.showMessageDialog(this,
+"Please enter both username and password!",
+"Login Error",
+JOptionPane.ERROR_MESSAGE);
+return;
+}
+
+// Database validation
+try {
+Connection conn = DB.getConnection();
+String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+PreparedStatement pst = conn.prepareStatement(sql);
+pst.setString(1, username);
+pst.setString(2, password);
+
+ResultSet rs = pst.executeQuery();
+
+if (rs.next()) {
+// Get user data
+String loggedUsername = rs.getString("username");
+String fullname = rs.getString("fullname");
+
+// Close database resources
+rs.close();
+pst.close();
+conn.close();
+
+// Show success message
+JOptionPane.showMessageDialog(this,
+"Login successful! Welcome, " + fullname,
+"Success",
+JOptionPane.INFORMATION_MESSAGE);
+
+// Open MainMenu and close LoginForm
+new MainMenu(loggedUsername, fullname).setVisible(true);
+this.dispose();
+
+} else {
+JOptionPane.showMessageDialog(this,
+"Invalid username or password!",
+"Login Failed",
+JOptionPane.ERROR_MESSAGE);
+
+rs.close();
+pst.close();
+conn.close();
+}
+
+} catch (SQLException ex) {
+JOptionPane.showMessageDialog(this,
+"Database Error: " + ex.getMessage(),
+"Connection/Query Error",
+JOptionPane.ERROR_MESSAGE);
+}
+}
+
+private void handleRegister() {
+new RegisterForm().setVisible(true);
+this.dispose();
+}
+
+private void resetPassword(String username) {
+// Panel container
+JPanel panel = new JPanel(null);
+panel.setPreferredSize(new Dimension(350, 150));
+
+// Labels
+JLabel lblNew = new JLabel("New Password:");
+lblNew.setBounds(10, 15, 120, 25);
+panel.add(lblNew);
+
+JLabel lblConfirm = new JLabel("Confirm Password:");
+lblConfirm.setBounds(10, 65, 120, 25);
+panel.add(lblConfirm);
+
+// Password fields
+JPasswordField newPass = new JPasswordField();
+newPass.setBounds(130, 15, 150, 30);
+newPass.setEchoChar('•');
+panel.add(newPass);
+
+JPasswordField confirmPass = new JPasswordField();
+confirmPass.setBounds(130, 65, 150, 30);
+confirmPass.setEchoChar('•');
+panel.add(confirmPass);
+
+// Eye toggle buttons
+JButton toggle1 = new JButton("👁");
+toggle1.setBounds(285, 15, 50, 30);
+toggle1.setBorder(null);
+toggle1.setFocusPainted(false);
+toggle1.setContentAreaFilled(false);
+panel.add(toggle1);
+
+JButton toggle2 = new JButton("👁");
+toggle2.setBounds(285, 65, 50, 30);
+toggle2.setBorder(null);
+toggle2.setFocusPainted(false);
+toggle2.setContentAreaFilled(false);
+panel.add(toggle2);
+
+// Toggle logic
+toggle1.addActionListener(e -> {
+if (newPass.getEchoChar() == 0) {
+newPass.setEchoChar('•');
+toggle1.setText("👁");
+} else {
+newPass.setEchoChar((char) 0);
+toggle1.setText("👁‍🗨");
+}
+});
+
+toggle2.addActionListener(e -> {
+if (confirmPass.getEchoChar() == 0) {
+confirmPass.setEchoChar('•');
+toggle2.setText("👁");
+} else {
+confirmPass.setEchoChar((char) 0);
+toggle2.setText("👁‍🗨");
+}
+});
+
+// Show dialog
+int result = JOptionPane.showConfirmDialog(
+this, panel, "Reset Password",
+JOptionPane.OK_CANCEL_OPTION,
+JOptionPane.PLAIN_MESSAGE
+);
+
+if (result == JOptionPane.OK_OPTION) {
+String pass1 = new String(newPass.getPassword());
+String pass2 = new String(confirmPass.getPassword());
+
+if (!pass1.equals(pass2)) {
+JOptionPane.showMessageDialog(this,
+"Passwords do not match!",
+"Error",
+JOptionPane.ERROR_MESSAGE);
+return;
+}
+
+if (pass1.trim().isEmpty()) {
+JOptionPane.showMessageDialog(this,
+"Password cannot be empty!",
+"Error",
+JOptionPane.ERROR_MESSAGE);
+return;
+}
+
+// Update password in DB
+try {
+Connection conn = DB.getConnection();
+String sql = "UPDATE users SET password = ? WHERE username = ?";
+PreparedStatement pst = conn.prepareStatement(sql);
+pst.setString(1, pass1);
+pst.setString(2, username);
+
+int rows = pst.executeUpdate();
+if (rows > 0) {
+JOptionPane.showMessageDialog(this,
+"Password reset successfully!",
+"Success",
+JOptionPane.INFORMATION_MESSAGE);
+}
+
+pst.close();
+conn.close();
+
+} catch (SQLException ex) {
+JOptionPane.showMessageDialog(this,
+"Database Error: " + ex.getMessage(),
+"Error",
+JOptionPane.ERROR_MESSAGE);
+}
+}
+}
+
+private void handleForgotPassword() {
+String username = JOptionPane.showInputDialog(this,
+"Enter your username:",
+"Forgot Password",
+JOptionPane.QUESTION_MESSAGE);
+
+if (username == null || username.trim().isEmpty()) {
+return; // User cancelled
+}
+
+try {
+Connection conn = DB.getConnection();
+String sql = "SELECT * FROM users WHERE username = ?";
+PreparedStatement pst = conn.prepareStatement(sql);
+pst.setString(1, username);
+ResultSet rs = pst.executeQuery();
+
+if (rs.next()) {
+// Username exists → let them reset password
+resetPassword(username);
+} else {
+JOptionPane.showMessageDialog(this,
+"Username not found!",
+"Error",
+JOptionPane.ERROR_MESSAGE);
+}
+
+rs.close();
+pst.close();
+conn.close();
+
+} catch (SQLException ex) {
+JOptionPane.showMessageDialog(this,
+"Database Error: " + ex.getMessage(),
+"Error",
+JOptionPane.ERROR_MESSAGE);
+}
+}
+
+public static void main(String[] args) {
+try {
+UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+} catch (Exception e) {
+e.printStackTrace();
+}
+
+SwingUtilities.invokeLater(() -> {
+new LoginForm().setVisible(true);
+});
+}
+}
+
+class DB {
+private static final String URL = "jdbc:mysql://localhost:3306/hospital_db";
+private static final String USER = "root";
+private static final String PASS = "betasolo_123";
+
+public static Connection getConnection() throws SQLException {
+return DriverManager.getConnection(URL, USER, PASS);
+}
+}
